@@ -2,16 +2,17 @@ import { useEffect, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from './firebase'
 import { AuthProvider, useAuth } from './context/AuthContext'
-import Login from './components/Login'
-import Dashboard from './components/Dashboard'
-import UserSelection from './components/UserSelection'
+import Login from './features/auth/Login'
+import Dashboard from './features/dashboard/Dashboard'
+import UserSelection from './features/users/UserSelection'
 import './App.css'
 
+const ADMIN_EMAILS = ['ncip.wfh@dtr.admin']
+
 function AppContent() {
-  const { user, loading } = useAuth()
+  const { user, userData, loading, logout } = useAuth()
   const [isAuthChecking, setIsAuthChecking] = useState(true)
   const [selectedUser, setSelectedUser] = useState(null)
-  const [showLogin, setShowLogin] = useState(false)
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, () => {
@@ -29,28 +30,39 @@ function AppContent() {
     )
   }
 
-  // If showing login, display login page
-  if (showLogin) {
-    return <Login onLoginSuccess={() => setShowLogin(false)} />
+  const handleLogout = async () => {
+    setSelectedUser(null)
+    await logout()
   }
 
-  // If admin is selected, show dashboard directly without authentication
-  if (selectedUser?.isAdmin) {
-    return <Dashboard initialSelectedUser={selectedUser} onLogout={() => {
-      setSelectedUser(null)
-      setShowLogin(true)
-    }} />
+  // Always show login first
+  if (!user) {
+    return <Login onLoginSuccess={() => {}} />
   }
 
-  // If regular user is selected, require authentication
-  if (selectedUser && !selectedUser.isAdmin) {
-    return user ? <Dashboard initialSelectedUser={selectedUser} onLogout={() => {
-      setSelectedUser(null)
-      setShowLogin(true)
-    }} /> : <Login onLoginSuccess={() => {}} />
+  const isAdmin =
+    userData?.role === 'admin' ||
+    (user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase()))
+
+  // Admin login shows all users' DTR immediately
+  if (isAdmin) {
+    return (
+      <Dashboard
+        initialSelectedUser={{
+          id: 'admin',
+          name: userData?.name || user?.email || 'Admin',
+          isAdmin: true
+        }}
+        onLogout={handleLogout}
+      />
+    )
   }
 
-  // Show user selection first
+  // Regular user must select their name
+  if (selectedUser) {
+    return <Dashboard initialSelectedUser={selectedUser} onLogout={handleLogout} />
+  }
+
   return <UserSelection onSelectUser={setSelectedUser} />
 }
 

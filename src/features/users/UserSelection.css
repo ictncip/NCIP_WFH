@@ -119,6 +119,17 @@
   }
 }
 
+@media (max-width: 400px) {
+  .user-selection-card {
+    padding: 20px;
+  }
+
+  .confirm-btn {
+    font-size: 14px;
+    padding: 12px 20px;
+  }
+}
+
 .admin-section {
   margin-top: 30px;
   padding-top: 20px;

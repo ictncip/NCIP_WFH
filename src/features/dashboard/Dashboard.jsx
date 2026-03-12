@@ -1,16 +1,17 @@
 import { useState } from 'react';
-import { useAuth } from '../context/AuthContext';
-import UserSelection from './UserSelection';
-import Records from './Records';
-import TimeTracking from './TimeTracking';
-import EmployeeList from './EmployeeList';
-import DTRReport from './DTRReport';
+import { useAuth } from '../../context/AuthContext';
+import UserSelection from '../users/UserSelection';
+import Records from '../records/Records';
+import TimeTracking from '../tracking/TimeTracking';
+import EmployeeList from '../employees/EmployeeList';
+import DTRReport from '../reports/DTRReport';
 import './Dashboard.css';
 
 const Dashboard = ({ initialSelectedUser, onLogout }) => {
   const [activeTab, setActiveTab] = useState('records');
   const [selectedUser, setSelectedUser] = useState(initialSelectedUser || null);
-  const { user, userData, logout } = useAuth();
+  const { userData, logout } = useAuth();
+  const isAdmin = userData?.role === 'admin' || selectedUser?.isAdmin;
 
   const handleLogout = async () => {
     setSelectedUser(null);
@@ -60,7 +61,7 @@ const Dashboard = ({ initialSelectedUser, onLogout }) => {
             Time Tracking
           </button>
         )}
-        {userData?.role === 'admin' && (
+        {isAdmin && (
           <>
             <button 
               className={`nav-btn ${activeTab === 'employees' ? 'active' : ''}`}
@@ -81,52 +82,6 @@ const Dashboard = ({ initialSelectedUser, onLogout }) => {
       <div className="dashboard-content">
         {activeTab === 'records' && <Records selectedUser={selectedUser} />}
         {activeTab === 'tracking' && <TimeTracking selectedUser={selectedUser} />}
-        {activeTab === 'employees' && <EmployeeList />}
-        {activeTab === 'report' && <DTRReport />}
-      </div>
-    </div>
-  );
-
-  return (
-    <div className="dashboard">
-      <header className="dashboard-header">
-        <div className="header-left">
-          <h1>Daily Time Record System</h1>
-          <p>Welcome, {userData?.name}</p>
-        </div>
-        <div className="header-right">
-          <span className="role-badge">{userData?.role}</span>
-          <button onClick={handleLogout} className="logout-btn">Logout</button>
-        </div>
-      </header>
-
-      <nav className="dashboard-nav">
-        <button 
-          className={`nav-btn ${activeTab === 'tracking' ? 'active' : ''}`}
-          onClick={() => setActiveTab('tracking')}
-        >
-          Time Tracking
-        </button>
-        {userData?.role === 'admin' && (
-          <>
-            <button 
-              className={`nav-btn ${activeTab === 'employees' ? 'active' : ''}`}
-              onClick={() => setActiveTab('employees')}
-            >
-              Employee List
-            </button>
-            <button 
-              className={`nav-btn ${activeTab === 'report' ? 'active' : ''}`}
-              onClick={() => setActiveTab('report')}
-            >
-              DTR Report
-            </button>
-          </>
-        )}
-      </nav>
-
-      <div className="dashboard-content">
-        {activeTab === 'tracking' && <TimeTracking />}
         {activeTab === 'employees' && <EmployeeList />}
         {activeTab === 'report' && <DTRReport />}
       </div>

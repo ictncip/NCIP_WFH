@@ -40,6 +40,14 @@
   font-size: 14px;
 }
 
+.select-input select {
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  font-size: 14px;
+  background: white;
+}
+
 .fetch-btn,
 .export-btn {
   padding: 8px 20px;
@@ -134,4 +142,40 @@
 .report-table .hours {
   font-weight: bold;
   color: #667eea;
+}
+
+.report-photo {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
+}
+
+@media (max-width: 768px) {
+  .dtr-report {
+    padding: 16px;
+  }
+
+  .controls-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .date-input {
+    width: 100%;
+  }
+
+  .fetch-btn,
+  .export-btn {
+    width: 100%;
+  }
+
+  .report-content {
+    overflow-x: auto;
+  }
+
+  .report-table {
+    min-width: 900px;
+  }
 }

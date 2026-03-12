@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { db } from '../firebase';
-import { collection, getDocs, query, where, Timestamp } from 'firebase/firestore';
+import { db } from '../../firebase';
+import { doc, getDoc } from 'firebase/firestore';
 import './UserLogs.css';
 
 const UserLogs = ({ selectedUser, onBack }) => {
@@ -19,23 +19,21 @@ const UserLogs = ({ selectedUser, onBack }) => {
   }, [selectedUser]);
 
   const fetchTodayLogs = async () => {
+    if (!selectedUser) return;
     setLoading(true);
     try {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const tomorrow = new Date(today);
-      tomorrow.setDate(tomorrow.getDate() + 1);
-
-      const q = query(
-        collection(db, 'dtr'),
-        where('timestamp', '>=', Timestamp.fromDate(today)),
-        where('timestamp', '<', Timestamp.fromDate(tomorrow))
-      );
-
-      const snapshot = await getDocs(q);
-      const logs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setTodayLogs(logs.sort((a, b) => a.timestamp.toDate() - b.timestamp.toDate()));
-      updateStatus(logs);
+      const dateKey = getDateKey(new Date());
+      const docRef = doc(db, 'dtr', `${selectedUser.id}_${dateKey}`);
+      const snap = await getDoc(docRef);
+      if (!snap.exists()) {
+        setTodayLogs([]);
+        setStatus('idle');
+        return;
+      }
+      const record = snap.data();
+      const entries = recordToEntries(record);
+      setTodayLogs(entries);
+      updateStatus(record);
     } catch (error) {
       console.error('Error fetching logs:', error);
     } finally {
@@ -43,21 +41,24 @@ const UserLogs = ({ selectedUser, onBack }) => {
     }
   };
 
-  const updateStatus = (logs) => {
-    if (logs.length === 0) {
+  const updateStatus = (record) => {
+    if (!record || (!record.timeIn && !record.timeOut && !record.breakOut && !record.breakIn)) {
       setStatus('idle');
-    } else {
-      const lastLog = logs[logs.length - 1];
-      if (lastLog.type === 'time_in') {
-        setStatus('working');
-      } else if (lastLog.type === 'time_out') {
-        setStatus('offline');
-      } else if (lastLog.type === 'break_out') {
-        setStatus('on_break');
-      } else if (lastLog.type === 'break_in') {
-        setStatus('working');
-      }
+      return;
     }
+    if (record.timeOut) {
+      setStatus('offline');
+      return;
+    }
+    if (record.breakOut && !record.breakIn) {
+      setStatus('on_break');
+      return;
+    }
+    if (record.timeIn || record.breakIn) {
+      setStatus('working');
+      return;
+    }
+    setStatus('idle');
   };
 
   const getLogIcon = (type) => {
@@ -109,7 +110,7 @@ const UserLogs = ({ selectedUser, onBack }) => {
         ) : (
           <div className="logs-timeline">
             {todayLogs.map((log, index) => (
-              <div key={log.id} className="log-item">
+              <div key={log.type} className="log-item">
                 <div className="log-marker">
                   <div className="marker-dot"></div>
                   {index < todayLogs.length - 1 && <div className="marker-line"></div>}
@@ -120,7 +121,7 @@ const UserLogs = ({ selectedUser, onBack }) => {
                     <span className="log-type">{getLogLabel(log.type)}</span>
                   </div>
                   <div className="log-time">
-                    {log.timestamp.toDate().toLocaleTimeString()}
+                    {toDateValue(log.timestamp).toLocaleTimeString()}
                   </div>
                 </div>
               </div>
@@ -142,9 +143,9 @@ const UserLogs = ({ selectedUser, onBack }) => {
 
                 let hoursWorked = 0;
                 if (timeIn && timeOut) {
-                  hoursWorked = (timeOut.timestamp.toDate() - timeIn.timestamp.toDate()) / (1000 * 60 * 60);
+                  hoursWorked = (toDateValue(timeOut.timestamp) - toDateValue(timeIn.timestamp)) / (1000 * 60 * 60);
                   if (breakOut && breakIn) {
-                    const breakTime = (breakIn.timestamp.toDate() - breakOut.timestamp.toDate()) / (1000 * 60 * 60);
+                    const breakTime = (toDateValue(breakIn.timestamp) - toDateValue(breakOut.timestamp)) / (1000 * 60 * 60);
                     hoursWorked -= breakTime;
                   }
                 }
@@ -154,20 +155,20 @@ const UserLogs = ({ selectedUser, onBack }) => {
                     {timeIn && (
                       <div className="summary-item">
                         <span className="summary-label">Started at:</span>
-                        <span className="summary-value">{timeIn.timestamp.toDate().toLocaleTimeString()}</span>
+                        <span className="summary-value">{toDateValue(timeIn.timestamp).toLocaleTimeString()}</span>
                       </div>
                     )}
                     {timeOut && (
                       <div className="summary-item">
                         <span className="summary-label">Ended at:</span>
-                        <span className="summary-value">{timeOut.timestamp.toDate().toLocaleTimeString()}</span>
+                        <span className="summary-value">{toDateValue(timeOut.timestamp).toLocaleTimeString()}</span>
                       </div>
                     )}
                     {breakOut && breakIn && (
                       <div className="summary-item">
                         <span className="summary-label">Break time:</span>
                         <span className="summary-value">
-                          {((breakIn.timestamp.toDate() - breakOut.timestamp.toDate()) / (1000 * 60)).toFixed(0)} minutes
+                          {((toDateValue(breakIn.timestamp) - toDateValue(breakOut.timestamp)) / (1000 * 60)).toFixed(0)} minutes
                         </span>
                       </div>
                     )}
@@ -186,6 +187,26 @@ const UserLogs = ({ selectedUser, onBack }) => {
       </div>
     </div>
   );
+};
+
+const getDateKey = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const recordToEntries = (record) => {
+  const entries = [];
+  if (record.timeIn) entries.push({ type: 'time_in', timestamp: record.timeIn });
+  if (record.breakOut) entries.push({ type: 'break_out', timestamp: record.breakOut });
+  if (record.breakIn) entries.push({ type: 'break_in', timestamp: record.breakIn });
+  if (record.timeOut) entries.push({ type: 'time_out', timestamp: record.timeOut });
+  return entries.sort((a, b) => toDateValue(a.timestamp) - toDateValue(b.timestamp));
+};
+
+const toDateValue = (value) => {
+  return value?.toDate ? value.toDate() : value;
 };
 
 export default UserLogs;

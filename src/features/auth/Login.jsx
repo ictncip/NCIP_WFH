@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 import './Login.css';
 
 const Login = ({ onLoginSuccess }) => {
-  const [email, setEmail] = useState('ncip.wfh@dtr.com');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isRegister, setIsRegister] = useState(false);
   const [name, setName] = useState('');
@@ -19,9 +19,9 @@ const Login = ({ onLoginSuccess }) => {
 
     try {
       if (isRegister) {
-        await register('ncip.wfh@dtr.com', password, name, role);
+        await register(email, password, name, role);
       } else {
-        await login('ncip.wfh@dtr.com', password);
+        await login(email, password);
       }
       onLoginSuccess();
     } catch (err) {
@@ -67,11 +67,10 @@ const Login = ({ onLoginSuccess }) => {
             <input
               type="email"
               value={email}
-              readOnly
-              className="email-readonly"
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter email"
+              required
             />
-            <small className="email-info">All employees use this shared email</small>
           </div>
           
           <div className="form-group">

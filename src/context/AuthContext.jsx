@@ -7,6 +7,7 @@ import {
 } from 'firebase/auth';
 import { auth, db } from '../firebase';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { getOfficeDisplayName } from '../utils/officeDirectory';
 
 const AuthContext = createContext();
 
@@ -22,7 +23,14 @@ export const AuthProvider = ({ children }) => {
         // Fetch user data from Firestore
         const userDocRef = doc(db, 'users', currentUser.uid);
         const userDoc = await getDoc(userDocRef);
-        setUserData(userDoc.data());
+        const userDocData = userDoc.data() || {};
+        const derivedName = getOfficeDisplayName(currentUser.email);
+        setUserData({
+          ...userDocData,
+          email: currentUser.email,
+          name: userDocData.name || derivedName || currentUser.email,
+          office: userDocData.office || derivedName || ''
+        });
       } else {
         setUser(null);
         setUserData(null);
@@ -35,10 +43,12 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (email, password, name, role = 'employee') => {
     try {
+      const derivedName = getOfficeDisplayName(email);
       const result = await createUserWithEmailAndPassword(auth, email, password);
       await setDoc(doc(db, 'users', result.user.uid), {
         email,
-        name,
+        name: name || derivedName || email,
+        office: derivedName || '',
         role,
         createdAt: new Date(),
         isActive: true

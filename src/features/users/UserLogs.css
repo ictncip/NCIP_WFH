@@ -286,3 +286,14 @@
     align-items: flex-start;
   }
 }
+
+@media (max-width: 480px) {
+  .logs-section,
+  .summary-section {
+    padding: 12px;
+  }
+
+  .digital-time {
+    font-size: 24px;
+  }
+}
