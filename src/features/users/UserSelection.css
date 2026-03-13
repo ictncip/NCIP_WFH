@@ -17,9 +17,17 @@
   text-align: center;
 }
 
+.user-selection-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
 .user-selection-card h1 {
   color: #333;
-  margin: 0 0 10px 0;
+  margin: 0;
   font-size: 32px;
 }
 
@@ -100,6 +108,29 @@
   cursor: not-allowed;
 }
 
+.user-logout-btn {
+  background: transparent;
+  color: #667eea;
+  border: none;
+  padding: 6px 0;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.user-logout-btn:hover {
+  color: #4c5fd7;
+  text-decoration: underline;
+}
+
+.user-logout-secondary {
+  margin-top: 16px;
+  width: 100%;
+  max-width: 300px;
+}
+
 @media (max-width: 600px) {
   .user-selection-card {
     padding: 30px;
@@ -116,6 +147,15 @@
 
   .user-card {
     min-height: 120px;
+  }
+
+  .user-selection-header {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .user-logout-btn {
+    width: 100%;
   }
 }
 

@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import './UserSelection.css';
 
 const UserSelection = ({ onSelectUser }) => {
-  const { userData } = useAuth();
+  const { userData, logout } = useAuth();
   const [selectedUser, setSelectedUser] = useState(null);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -58,10 +58,21 @@ const UserSelection = ({ onSelectUser }) => {
     }
   };
 
+  const handleLogout = async () => {
+    setError('');
+    try {
+      await logout();
+    } catch (err) {
+      setError(err.message || 'Failed to log out.');
+    }
+  };
+
   return (
     <div className="user-selection-container">
       <div className="user-selection-card">
-        <h1>Select Your Name</h1>
+        <div className="user-selection-header">
+          <h1>Select Your Name</h1>
+        </div>
         <p className="subtitle">
           {userData?.office ? `Office: ${userData.office}` : 'Office not set for this login'}
         </p>
@@ -93,6 +104,9 @@ const UserSelection = ({ onSelectUser }) => {
           disabled={!selectedUser}
         >
           Continue to Time Logs
+        </button>
+        <button className="user-logout-btn user-logout-secondary" type="button" onClick={handleLogout}>
+          Logout
         </button>
       </div>
     </div>
