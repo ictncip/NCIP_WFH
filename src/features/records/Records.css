@@ -25,6 +25,41 @@
   gap: 10px;
 }
 
+.records-filters {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.search-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-filter label {
+  color: #666;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.search-input {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  font-size: 14px;
+  transition: all 0.3s;
+  min-width: 220px;
+}
+
+.search-input:hover,
+.search-input:focus {
+  border-color: #667eea;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
 .date-filter label {
   color: #666;
   font-weight: 500;
@@ -116,6 +151,28 @@
   width: 12%;
 }
 
+.photo-time-cell {
+  width: 16%;
+  text-align: center;
+}
+
+.photo-time-cell .timein-photo {
+  margin: 0 auto 6px;
+  display: block;
+}
+
+.photo-placeholder {
+  display: block;
+  color: #bbb;
+  margin-bottom: 6px;
+}
+
+.time-value {
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  color: #667eea;
+}
+
 .timein-photo {
   width: 72px;
   height: 72px;
@@ -205,6 +262,23 @@
     width: 100%;
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .records-filters {
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .search-filter {
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .search-input {
+    width: 100%;
+    min-width: 0;
   }
 
   .date-input {

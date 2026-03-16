@@ -14,6 +14,7 @@ const Records = ({ selectedUser }) => {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dateFilter, setDateFilter] = useState(new Date().toISOString().split('T')[0]);
+  const [searchTerm, setSearchTerm] = useState('');
   const [summaryLoading, setSummaryLoading] = useState(false);
   const [summaryStats, setSummaryStats] = useState({
     totalRecords: 0,
@@ -188,7 +189,7 @@ const Records = ({ selectedUser }) => {
     <div className="records-container">
       <div className="records-header">
         <h2>Time Records</h2>
-        {!selectedUser?.isAdmin && (
+        <div className="records-filters">
           <div className="date-filter">
             <label htmlFor="date-picker">Filter by Date:</label>
             <input
@@ -199,38 +200,70 @@ const Records = ({ selectedUser }) => {
               className="date-input"
             />
           </div>
-        )}
+          {selectedUser?.isAdmin && (
+            <div className="search-filter">
+              <label htmlFor="search-input">Search Employee:</label>
+              <input
+                id="search-input"
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search name or email"
+                className="search-input"
+              />
+            </div>
+          )}
+        </div>
       </div>
 
-      {!selectedUser?.isAdmin && (
-        loading ? (
-          <p className="loading">Loading records...</p>
-        ) : (
-          <div className="table-wrapper">
-            <table className="records-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>User</th>
-                  <th>Photo (Time In)</th>
-                  <th>Time In</th>
-                  <th>Photo (Break Out)</th>
-                  <th>Break Out</th>
-                  <th>Photo (Break In)</th>
-                  <th>Break In</th>
-                  <th>Photo (Time Out)</th>
-                  <th>Time Out</th>
-                </tr>
-              </thead>
-              <tbody>
-                {logs.length === 0 ? (
-                  <tr>
-                    <td colSpan="10" className="no-records">
-                      No time records found for this date
-                    </td>
-                  </tr>
-                ) : (
-                  logs.map((record) => (
+      {loading ? (
+        <p className="loading">Loading records...</p>
+      ) : (
+        <div className="table-wrapper">
+          <table className="records-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Employee</th>
+                <th>Time In</th>
+                <th>Break Out</th>
+                <th>Break In</th>
+                <th>Time Out</th>
+                <th>Total Hours</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(() => {
+                const normalized = searchTerm.trim().toLowerCase();
+                const filteredLogs = selectedUser?.isAdmin && normalized
+                  ? logs.filter(record =>
+                      (record.userName || '').toLowerCase().includes(normalized) ||
+                      (record.userEmail || '').toLowerCase().includes(normalized)
+                    )
+                  : logs;
+
+                if (filteredLogs.length === 0) {
+                  return (
+                    <tr>
+                      <td colSpan="7" className="no-records">
+                        No time records found for this date
+                      </td>
+                    </tr>
+                  );
+                }
+
+                return filteredLogs.map((record) => {
+                  const timeIn = toDateValue(record.timeIn);
+                  const timeOut = toDateValue(record.timeOut);
+                  const breakOut = toDateValue(record.breakOut);
+                  const breakIn = toDateValue(record.breakIn);
+                  const totalHours = timeIn && timeOut
+                    ? calculateHoursWithLunch(timeIn, timeOut, breakOut, breakIn)
+                    : 0;
+
+                  const formatTime = (value) => (value ? value.toLocaleTimeString() : '-');
+
+                  return (
                     <tr key={record.id || `${record.userId}-${record.timeIn || ''}`} className="record-row">
                       <td className="date-cell">
                         {getRecordDateKey(record) || '-'}
@@ -238,7 +271,7 @@ const Records = ({ selectedUser }) => {
                       <td className="user-cell">
                         {record.userName}
                       </td>
-                      <td className="photo-cell">
+                      <td className="photo-time-cell">
                         {record.timeInPhoto ? (
                           <img
                             src={record.timeInPhoto}
@@ -246,13 +279,11 @@ const Records = ({ selectedUser }) => {
                             className="timein-photo"
                           />
                         ) : (
-                          '-'
+                          <span className="photo-placeholder">-</span>
                         )}
+                        <div className="time-value">{formatTime(timeIn)}</div>
                       </td>
-                      <td className="action-value-cell">
-                        {record.timeIn ? record.timeIn.toDate ? record.timeIn.toDate().toLocaleTimeString() : record.timeIn.toLocaleTimeString() : '-'}
-                      </td>
-                      <td className="photo-cell">
+                      <td className="photo-time-cell">
                         {record.breakOutPhoto ? (
                           <img
                             src={record.breakOutPhoto}
@@ -260,13 +291,11 @@ const Records = ({ selectedUser }) => {
                             className="timein-photo"
                           />
                         ) : (
-                          '-'
+                          <span className="photo-placeholder">-</span>
                         )}
+                        <div className="time-value">{formatTime(breakOut)}</div>
                       </td>
-                      <td className="action-value-cell">
-                        {record.breakOut ? record.breakOut.toDate ? record.breakOut.toDate().toLocaleTimeString() : record.breakOut.toLocaleTimeString() : '-'}
-                      </td>
-                      <td className="photo-cell">
+                      <td className="photo-time-cell">
                         {record.breakInPhoto ? (
                           <img
                             src={record.breakInPhoto}
@@ -274,13 +303,11 @@ const Records = ({ selectedUser }) => {
                             className="timein-photo"
                           />
                         ) : (
-                          '-'
+                          <span className="photo-placeholder">-</span>
                         )}
+                        <div className="time-value">{formatTime(breakIn)}</div>
                       </td>
-                      <td className="action-value-cell">
-                        {record.breakIn ? record.breakIn.toDate ? record.breakIn.toDate().toLocaleTimeString() : record.breakIn.toLocaleTimeString() : '-'}
-                      </td>
-                      <td className="photo-cell">
+                      <td className="photo-time-cell">
                         {record.timeOutPhoto ? (
                           <img
                             src={record.timeOutPhoto}
@@ -288,104 +315,76 @@ const Records = ({ selectedUser }) => {
                             className="timein-photo"
                           />
                         ) : (
-                          '-'
+                          <span className="photo-placeholder">-</span>
                         )}
+                        <div className="time-value">{formatTime(timeOut)}</div>
                       </td>
                       <td className="action-value-cell">
-                        {record.timeOut ? record.timeOut.toDate ? record.timeOut.toDate().toLocaleTimeString() : record.timeOut.toLocaleTimeString() : '-'}
+                        {totalHours > 0 ? totalHours.toFixed(2) : '-'}
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        )
+                  );
+                });
+              })()}
+            </tbody>
+          </table>
+        </div>
       )}
 
-      <div className="records-summary">
-        <h3>{selectedUser?.isAdmin ? 'Summary (All Users, All Dates)' : 'Summary (Your Records, All Dates)'}</h3>
-        {summaryLoading ? (
-          <p className="loading">Loading summary...</p>
-        ) : selectedUser?.isAdmin ? (
-          summaryByEmployee.length === 0 ? (
-            <p className="no-records">No summary data available</p>
+      {!selectedUser?.isAdmin && (
+        <div className="records-summary">
+          <h3>Summary (Your Records, All Dates)</h3>
+          {summaryLoading ? (
+            <p className="loading">Loading summary...</p>
           ) : (
-            <div className="table-wrapper">
-              <table className="records-table">
-                <thead>
-                  <tr>
-                    <th>Employee</th>
-                    <th>Time In</th>
-                    <th>Break Out</th>
-                    <th>Break In</th>
-                    <th>Time Out</th>
-                    <th>Total Hours</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {summaryByEmployee.map(emp => (
-                    <tr key={`${emp.userId}-${emp.userName}`} className="record-row">
-                      <td className="user-cell">{emp.userName}</td>
-                      <td className="action-value-cell">{emp.earliestTimeIn ? emp.earliestTimeIn.toLocaleTimeString() : '-'}</td>
-                      <td className="action-value-cell">{emp.earliestBreakOut ? emp.earliestBreakOut.toLocaleTimeString() : '-'}</td>
-                      <td className="action-value-cell">{emp.latestBreakIn ? emp.latestBreakIn.toLocaleTimeString() : '-'}</td>
-                      <td className="action-value-cell">{emp.latestTimeOut ? emp.latestTimeOut.toLocaleTimeString() : '-'}</td>
-                      <td className="action-value-cell">{emp.totalHours > 0 ? emp.totalHours.toFixed(2) : '-'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )
-        ) : (
-          <div className="summary-stats">
-            {(() => {
-              if (summaryStats.totalRecords === 0) {
-                return (
-                  <div className="stat-item">
-                    <span className="stat-label">Total Records:</span>
-                    <span className="stat-value">0</span>
-                  </div>
-                );
-              }
+            <div className="summary-stats">
+              {(() => {
+                if (summaryStats.totalRecords === 0) {
+                  return (
+                    <div className="stat-item">
+                      <span className="stat-label">Total Records:</span>
+                      <span className="stat-value">0</span>
+                    </div>
+                  );
+                }
 
-              return (
-                <>
-                  <div className="stat-item">
-                    <span className="stat-label">Total Records:</span>
-                    <span className="stat-value">{summaryStats.totalRecords}</span>
-                  </div>
-                  {summaryStats.earliestTimeIn && (
+                return (
+                  <>
                     <div className="stat-item">
-                      <span className="stat-label">Earliest Clock In:</span>
-                      <span className="stat-value">{summaryStats.earliestTimeIn.toLocaleTimeString()}</span>
+                      <span className="stat-label">Total Records:</span>
+                      <span className="stat-value">{summaryStats.totalRecords}</span>
                     </div>
-                  )}
-                  {summaryStats.latestTimeOut && (
-                    <div className="stat-item">
-                      <span className="stat-label">Latest Clock Out:</span>
-                      <span className="stat-value">{summaryStats.latestTimeOut.toLocaleTimeString()}</span>
-                    </div>
-                  )}
-                  {summaryStats.totalBreakMinutes > 0 && (
-                    <div className="stat-item">
-                      <span className="stat-label">Break Duration:</span>
-                      <span className="stat-value">{summaryStats.totalBreakMinutes.toFixed(0)} minutes</span>
-                    </div>
-                  )}
-                  {summaryStats.totalHours > 0 && (
-                    <div className="stat-item highlight">
-                      <span className="stat-label">Hours Worked:</span>
-                      <span className="stat-value">{summaryStats.totalHours.toFixed(2)} hrs</span>
-                    </div>
-                  )}
-                </>
-              );
-            })()}
-          </div>
-        )}
-      </div>
+                    {summaryStats.earliestTimeIn && (
+                      <div className="stat-item">
+                        <span className="stat-label">Earliest Clock In:</span>
+                        <span className="stat-value">{summaryStats.earliestTimeIn.toLocaleTimeString()}</span>
+                      </div>
+                    )}
+                    {summaryStats.latestTimeOut && (
+                      <div className="stat-item">
+                        <span className="stat-label">Latest Clock Out:</span>
+                        <span className="stat-value">{summaryStats.latestTimeOut.toLocaleTimeString()}</span>
+                      </div>
+                    )}
+                    {summaryStats.totalBreakMinutes > 0 && (
+                      <div className="stat-item">
+                        <span className="stat-label">Break Duration:</span>
+                        <span className="stat-value">{summaryStats.totalBreakMinutes.toFixed(0)} minutes</span>
+                      </div>
+                    )}
+                    {summaryStats.totalHours > 0 && (
+                      <div className="stat-item highlight">
+                        <span className="stat-label">Hours Worked:</span>
+                        <span className="stat-value">{summaryStats.totalHours.toFixed(2)} hrs</span>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

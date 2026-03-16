@@ -117,16 +117,48 @@ const TimeTracking = ({ selectedUser }) => {
     return buttonType === status ? 'active' : '';
   };
 
+  const waitForVideoReady = (video) => {
+    if (!video) return Promise.resolve();
+    if (video.readyState >= 2 && video.videoWidth > 0) return Promise.resolve();
+    return new Promise((resolve) => {
+      const onReady = () => {
+        video.removeEventListener('loadeddata', onReady);
+        video.removeEventListener('canplay', onReady);
+        resolve();
+      };
+      video.addEventListener('loadeddata', onReady, { once: true });
+      video.addEventListener('canplay', onReady, { once: true });
+    });
+  };
+
+  const waitForVideoElement = () => {
+    return new Promise((resolve) => {
+      if (videoRef.current) return resolve(videoRef.current);
+      const start = performance.now();
+      const tick = () => {
+        if (videoRef.current) return resolve(videoRef.current);
+        if (performance.now() - start > 2000) return resolve(null);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  };
+
   const startCamera = async () => {
     setCameraError('');
+    setCameraOpen(true);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
+      const videoEl = await waitForVideoElement();
+      if (!videoEl) {
+        setCameraError('Unable to initialize camera preview.');
+        stopCamera();
+        return;
       }
-      setCameraOpen(true);
+      videoEl.srcObject = stream;
+      await videoEl.play();
+      await waitForVideoReady(videoEl);
     } catch (err) {
       setCameraError(err.message || 'Camera permission denied.');
       setCameraOpen(false);
@@ -139,12 +171,16 @@ const TimeTracking = ({ selectedUser }) => {
       streamRef.current.getTracks().forEach(track => track.stop());
       streamRef.current = null;
     }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
     setCameraOpen(false);
   };
 
-  const capturePhoto = () => {
+  const capturePhoto = async () => {
     if (!videoRef.current || !canvasRef.current) return;
     const video = videoRef.current;
+    await waitForVideoReady(video);
     const canvas = canvasRef.current;
     canvas.width = video.videoWidth || 640;
     canvas.height = video.videoHeight || 480;
@@ -152,12 +188,18 @@ const TimeTracking = ({ selectedUser }) => {
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
     setPhotoDataUrl(dataUrl);
-    if (pendingType) {
-      const typeToLog = pendingType;
-      setPendingType('');
-      stopCamera();
-      addLog(typeToLog, dataUrl);
-    }
+  };
+
+  const confirmPhoto = () => {
+    if (!pendingType || !photoDataUrl) return;
+    const typeToLog = pendingType;
+    setPendingType('');
+    stopCamera();
+    addLog(typeToLog, photoDataUrl);
+  };
+
+  const retakePhoto = () => {
+    setPhotoDataUrl('');
   };
 
   const handleCameraFor = async (type) => {
@@ -218,29 +260,67 @@ const TimeTracking = ({ selectedUser }) => {
       </div>
 
       {cameraOpen && (
-      <div className="camera-card">
-        <h2>Face Photo</h2>
-        {cameraError && <p className="camera-error">{cameraError}</p>}
-        <div className="camera-controls">
-          <button className="camera-btn" onClick={capturePhoto}>
-            Take Photo
-          </button>
-          <button className="camera-btn secondary" onClick={() => {
-            setPendingType('');
-            stopCamera();
-          }}>
-            Cancel
-          </button>
-        </div>
-        <div className="camera-preview">
-          <video ref={videoRef} playsInline muted className="camera-video" />
-        </div>
-        <canvas ref={canvasRef} className="camera-canvas" />
-        {photoDataUrl && (
-          <div className="photo-preview">
-            <img src={photoDataUrl} alt="Captured face" />
+      <div className="camera-modal-overlay" role="dialog" aria-modal="true">
+        <div className="camera-modal">
+          <div className="camera-modal-header">
+            <h2>Face Photo</h2>
+            <button
+              className="camera-close-btn"
+              onClick={() => {
+                setPendingType('');
+                setPhotoDataUrl('');
+                stopCamera();
+              }}
+              aria-label="Close camera"
+            >
+              ✕
+            </button>
           </div>
-        )}
+
+          {cameraError && <p className="camera-error">{cameraError}</p>}
+
+          <div className="camera-modal-body">
+            <div className="camera-preview">
+              <video ref={videoRef} playsInline muted autoPlay className="camera-video" />
+            </div>
+            <canvas ref={canvasRef} className="camera-canvas" />
+            {photoDataUrl && (
+              <div className="photo-preview">
+                <img src={photoDataUrl} alt="Captured face" />
+              </div>
+            )}
+          </div>
+
+          <div className="camera-controls">
+            {!photoDataUrl && (
+              <button className="camera-btn" onClick={capturePhoto}>
+                Take Photo
+              </button>
+            )}
+            {photoDataUrl && (
+              <button className="camera-btn secondary" onClick={retakePhoto}>
+                Retake
+              </button>
+            )}
+            <button
+              className="camera-btn secondary"
+              onClick={() => {
+                setPendingType('');
+                setPhotoDataUrl('');
+                stopCamera();
+              }}
+            >
+              Cancel
+            </button>
+            <button
+              className={`camera-btn ${!photoDataUrl ? 'disabled' : ''}`}
+              onClick={confirmPhoto}
+              disabled={!photoDataUrl}
+            >
+              Use Photo
+            </button>
+          </div>
+        </div>
       </div>
       )}
 
