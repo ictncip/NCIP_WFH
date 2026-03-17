@@ -13,9 +13,6 @@
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
   width: 100%;
   max-width: 410px;
-  text-align: center;
-  position: relative;
-  overflow: visible;
 }
 
 .login-card h1 {
@@ -25,29 +22,12 @@
   text-align: center;
 }
 
-.login-logo {
-  width: 180px;
-  height: 180px;
-  object-fit: contain;
-  margin: -90px auto 12px;
-  display: block;
-  border: 6px solid rgba(255, 255, 255, 0.95);
-  border-radius: 50%;
-  padding: 8px;
-  background: rgba(255, 255, 255, 0.2);
-}
-
 .login-card h2 {
-  color: #2a4ba7;
+  color: #333;
   margin: 0 0 30px 0;
   font-size: 16px;
-  font-weight: 700;
-}
-
-.login-subtitle {
-  margin: -20px 0 24px 0;
-  color: #666;
-  font-size: 14px;
+  font-weight: normal;
+  text-align: center;
 }
 
 .error-message {
@@ -68,7 +48,6 @@
   margin-bottom: 8px;
   color: #333;
   font-weight: 500;
-  text-align: left;
 }
 
 .form-group input,
@@ -91,7 +70,7 @@
 button[type="submit"] {
   width: 100%;
   padding: 12px;
-  background: #2a4ba7;
+  background: linear-gradient(135deg, #a1a6f3 0%, #caddff 100%);
   color: white;
   border: none;
   border-radius: 5px;
@@ -102,7 +81,6 @@ button[type="submit"] {
 }
 
 button[type="submit"]:hover:not(:disabled) {
-  background: #223d86;
   transform: translateY(-2px);
 }
 
@@ -141,62 +119,6 @@ button[type="submit"]:disabled {
   font-style: italic;
 }
 
-.input-with-icon {
-  position: relative;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  padding: 0;
-  background: #fff;
-  transition: border-color 0.3s, box-shadow 0.3s;
-}
-
-.input-with-icon:focus-within {
-  border-color: #2a4ba7;
-  box-shadow: 0 0 0 3px rgba(42, 75, 167, 0.12);
-}
-
-.input-icon {
-  color: #7b8aa6;
-  position: absolute;
-  left: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: inline-flex;
-  pointer-events: none;
-}
-
-.input-icon-svg {
-  width: 18px;
-  height: 18px;
-}
-
-.input-with-icon input {
-  border: none;
-  outline: none;
-  padding: 10px 38px 10px 34px;
-  flex: 1;
-  font-size: 14px;
-  width: 100%;
-  background: transparent;
-}
-
-.toggle-password {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  border: none;
-  background: none;
-  color: #2a4ba7;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 4px 6px;
-}
-
-.toggle-password:hover {
-  color: #223d86;
-}
-
 @media (max-width: 600px) {
   .login-container {
     padding: 16px;
@@ -205,7 +127,6 @@ button[type="submit"]:disabled {
   .login-card {
     padding: 24px;
     border-radius: 8px;
-    min-height: unset;
   }
 
   .login-card h1 {
