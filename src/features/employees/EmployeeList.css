@@ -32,14 +32,14 @@
 }
 
 .filter-buttons button.active {
-  background: #667eea;
+  background: url('/Background.png') center/cover no-repeat;
   color: white;
-  border-color: #667eea;
+  border-color: #325473;
 }
 
 .filter-buttons button:hover {
-  border-color: #667eea;
-  color: #667eea;
+  border-color: #325473;
+  color: #325473;
 }
 
 .filter-buttons button:disabled {
@@ -50,8 +50,8 @@
 .import-btn {
   position: relative;
   padding: 8px 16px;
-  border: 1px solid #667eea;
-  background: #667eea;
+  border: 1px solid #325473;
+  background: url('/Background.png') center/cover no-repeat;
   color: white;
   border-radius: 5px;
   cursor: pointer;
@@ -81,7 +81,7 @@
 .delete-selected-btn {
   padding: 10px 14px;
   border: 1px solid #d32f2f;
-  background: #d32f2f;
+  background: url('/Background.png') center/cover no-repeat;
   color: white;
   border-radius: 6px;
   cursor: pointer;
@@ -144,7 +144,7 @@
   border-radius: 10px;
   padding: 16px;
   margin-bottom: 20px;
-  background: #fafafa;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 .add-employee-card h3 {
@@ -183,7 +183,7 @@
   padding: 10px 14px;
   border: none;
   border-radius: 6px;
-  background: #667eea;
+  background: url('/Background.png') center/cover no-repeat;
   color: white;
   font-weight: bold;
   cursor: pointer;
@@ -191,7 +191,7 @@
 }
 
 .add-employee-form button:hover {
-  background: #5568d3;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 .add-employee-form button:disabled {
@@ -201,9 +201,9 @@
 
 .edit-btn {
   padding: 6px 12px;
-  border: 1px solid #667eea;
+  border: 1px solid #325473;
   background: white;
-  color: #667eea;
+  color: #325473;
   border-radius: 6px;
   cursor: pointer;
   font-weight: bold;
@@ -211,7 +211,7 @@
 }
 
 .edit-btn:hover {
-  background: #667eea;
+  background: url('/Background.png') center/cover no-repeat;
   color: white;
 }
 
@@ -222,9 +222,9 @@
 
 .edit-icon-btn {
   padding: 6px 10px;
-  border: 1px solid #667eea;
+  border: 1px solid #325473;
   background: white;
-  color: #667eea;
+  color: #325473;
   border-radius: 6px;
   cursor: pointer;
   font-weight: bold;
@@ -232,7 +232,7 @@
 }
 
 .edit-icon-btn:hover {
-  background: #667eea;
+  background: url('/Background.png') center/cover no-repeat;
   color: white;
 }
 
@@ -251,7 +251,7 @@
 }
 
 .employees-table thead {
-  background: #f5f5f5;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 .employees-table th {
@@ -268,7 +268,7 @@
 }
 
 .employees-table tr:hover {
-  background: #f9f9f9;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 .role-badge {
@@ -281,11 +281,11 @@
 }
 
 .role-badge.employee {
-  background: #4CAF50;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 .role-badge.admin {
-  background: #FF9800;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 .status-badge {
@@ -296,12 +296,12 @@
 }
 
 .status-badge.active {
-  background: #D4EDDA;
+  background: url('/Background.png') center/cover no-repeat;
   color: #155724;
 }
 
 .status-badge.inactive {
-  background: #F8D7DA;
+  background: url('/Background.png') center/cover no-repeat;
   color: #721C24;
 }
 
@@ -336,3 +336,6 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+

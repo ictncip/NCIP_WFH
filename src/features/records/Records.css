@@ -55,7 +55,7 @@
 
 .search-input:hover,
 .search-input:focus {
-  border-color: #667eea;
+  border-color: #325473;
   outline: none;
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
@@ -77,7 +77,7 @@
 
 .date-input:hover,
 .date-input:focus {
-  border-color: #667eea;
+  border-color: #325473;
   outline: none;
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
@@ -104,7 +104,7 @@
 }
 
 .records-table thead {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: url('/Background.png') center/cover no-repeat;
   color: white;
   position: sticky;
   top: 0;
@@ -170,7 +170,7 @@
 .time-value {
   font-family: 'Courier New', monospace;
   font-weight: bold;
-  color: #667eea;
+  color: #325473;
 }
 
 .timein-photo {
@@ -184,7 +184,7 @@
 .action-value-cell {
   font-family: 'Courier New', monospace;
   font-weight: bold;
-  color: #667eea;
+  color: #325473;
   width: 17%;
   text-align: center;
 }
@@ -219,13 +219,13 @@
   display: flex;
   flex-direction: column;
   padding: 16px;
-  background: #f9f9f9;
+  background: url('/Background.png') center/cover no-repeat;
   border-radius: 8px;
   border-left: 4px solid #ddd;
 }
 
 .stat-item.highlight {
-  background: #e8f5e9;
+  background: url('/Background.png') center/cover no-repeat;
   border-left-color: #4CAF50;
 }
 
@@ -321,3 +321,6 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+

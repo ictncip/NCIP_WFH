@@ -5,12 +5,16 @@
 }
 
 :root {
+  --primary: #325473;
+  --primary-contrast: #ffffff;
+  --primary-hover: #243657;
+  --text-main: #333;
+  --bg-page: #f5f5f5;
   font-family: system-ui, -apple-system, sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  color: #333;
-  background-color: #f5f5f5;
-  font-synthesis: none;
+  color: var(--text-main);
+  background-color: var(--bg-page);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -26,8 +30,17 @@ body {
   min-height: 100vh;
 }
 
+h1, h2, h3, h4, h5, h6 {
+  color: var(--primary) !important;
+}
+
+th {
+  background: var(--primary) !important;
+  color: var(--primary-contrast) !important;
+}
+
 a {
-  color: #667eea;
+  color: var(--primary);
   text-decoration: none;
 }
 
@@ -39,11 +52,17 @@ button {
   font-family: inherit;
   cursor: pointer;
   border: none;
+  background: var(--primary) !important;
+  color: var(--primary-contrast) !important;
 }
 
 button:focus,
 button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
+}
+
+button:hover:not(:disabled) {
+  background: var(--primary-hover) !important;
 }
 
 @media (prefers-color-scheme: light) {
@@ -55,6 +74,9 @@ button:focus-visible {
     color: #747bff;
   }
   button {
-    background-color: #f9f9f9;
+    background-color: var(--primary);
+    color: var(--primary-contrast);
   }
 }
+
+

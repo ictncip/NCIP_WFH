@@ -28,7 +28,7 @@
 .digital-clock {
   font-size: 48px;
   font-weight: bold;
-  color: #667eea;
+  color: #325473;
   text-align: center;
   font-family: 'Courier New', monospace;
   margin: 20px 0;
@@ -51,21 +51,21 @@
 }
 
 .status-badge.idle {
-  background: #999;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 .status-badge.working {
-  background: #4CAF50;
+  background: url('/Background.png') center/cover no-repeat;
   animation: pulse-green 2s infinite;
 }
 
 .status-badge.on_break {
-  background: #FF9800;
+  background: url('/Background.png') center/cover no-repeat;
   animation: pulse-orange 2s infinite;
 }
 
 .status-badge.offline {
-  background: #999;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 @keyframes pulse-green {
@@ -96,38 +96,38 @@
 }
 
 .action-btn.time-in {
-  background: #4CAF50;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 .action-btn.time-in:hover:not(:disabled) {
-  background: #45a049;
+  background: url('/Background.png') center/cover no-repeat;
   transform: translateY(-2px);
 }
 
 .action-btn.break-out {
-  background: #FF9800;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 .action-btn.break-out:hover:not(:disabled) {
-  background: #e68900;
+  background: url('/Background.png') center/cover no-repeat;
   transform: translateY(-2px);
 }
 
 .action-btn.break-in {
-  background: #FF9800;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 .action-btn.break-in:hover:not(:disabled) {
-  background: #e68900;
+  background: url('/Background.png') center/cover no-repeat;
   transform: translateY(-2px);
 }
 
 .action-btn.time-out {
-  background: #f44336;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 .action-btn.time-out:hover:not(:disabled) {
-  background: #da190b;
+  background: url('/Background.png') center/cover no-repeat;
   transform: translateY(-2px);
 }
 
@@ -168,19 +168,19 @@
 }
 
 .log-type.time_in {
-  background: #4CAF50;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 .log-type.time_out {
-  background: #f44336;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 .log-type.break_out {
-  background: #FF9800;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 .log-type.break_in {
-  background: #FF9800;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 .log-time {
@@ -205,7 +205,7 @@
   padding: 10px 16px;
   border: none;
   border-radius: 6px;
-  background: #667eea;
+  background: url('/Background.png') center/cover no-repeat;
   color: white;
   font-weight: bold;
   cursor: pointer;
@@ -213,15 +213,15 @@
 }
 
 .camera-btn:hover {
-  background: #5568d3;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 .camera-btn.secondary {
-  background: #999;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 .camera-preview {
-  background: #f5f5f5;
+  background: url('/Background.png') center/cover no-repeat;
   border-radius: 8px;
   padding: 10px;
 }
@@ -339,4 +339,7 @@
     padding: 14px;
   }
 }
+
+
+
 

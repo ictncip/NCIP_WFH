@@ -59,22 +59,22 @@
 }
 
 .fetch-btn {
-  background: #667eea;
+  background: url('/Background.png') center/cover no-repeat;
   color: white;
 }
 
 .fetch-btn:hover:not(:disabled) {
-  background: #5568d3;
+  background: url('/Background.png') center/cover no-repeat;
   transform: translateY(-2px);
 }
 
 .export-btn {
-  background: #4CAF50;
+  background: url('/Background.png') center/cover no-repeat;
   color: white;
 }
 
 .export-btn:hover:not(:disabled) {
-  background: #45a049;
+  background: url('/Background.png') center/cover no-repeat;
   transform: translateY(-2px);
 }
 
@@ -117,7 +117,7 @@
 }
 
 .report-table thead {
-  background: #f5f5f5;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 .report-table th {
@@ -136,12 +136,12 @@
 }
 
 .report-table tr:hover {
-  background: #f9f9f9;
+  background: url('/Background.png') center/cover no-repeat;
 }
 
 .report-table .hours {
   font-weight: bold;
-  color: #667eea;
+  color: #325473;
 }
 
 .report-photo {
@@ -179,3 +179,6 @@
     min-width: 900px;
   }
 }
+
+
+

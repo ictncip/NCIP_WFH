@@ -366,12 +366,6 @@ const Records = ({ selectedUser }) => {
                         <span className="stat-value">{summaryStats.latestTimeOut.toLocaleTimeString()}</span>
                       </div>
                     )}
-                    {summaryStats.totalBreakMinutes > 0 && (
-                      <div className="stat-item">
-                        <span className="stat-label">Break Duration:</span>
-                        <span className="stat-value">{summaryStats.totalBreakMinutes.toFixed(0)} minutes</span>
-                      </div>
-                    )}
                     {summaryStats.totalHours > 0 && (
                       <div className="stat-item highlight">
                         <span className="stat-label">Hours Worked:</span>
